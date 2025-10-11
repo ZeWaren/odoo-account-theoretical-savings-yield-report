@@ -2,6 +2,7 @@
 <templates>
     <t t-name="account_theoretical_savings_yield.ReportsFiltersCustomizable" t-inherit="account_reports.AccountReportFiltersCustomizable">
         <xpath expr="//div[@id='filter_date']" position="after">
+            <t t-call="account_theoretical_savings_yield.ReportFilterAccount"/>
             <t t-call="account_theoretical_savings_yield.ReportFilterInterestFrequency"/>
             <t t-call="account_theoretical_savings_yield.ReportFilterInterestCollectionFrequency"/>
             <t t-call="account_theoretical_savings_yield.ReportFilterInterestRate"/>

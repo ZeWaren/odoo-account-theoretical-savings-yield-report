@@ -97,6 +97,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         options['interest_frequency'] = previous_options.get('interest_frequency') or 'bimonthly'
         options['interest_collection_frequency'] = previous_options.get('interest_collection_frequency') or 'yearly'
         options['interest_rate'] = previous_options.get('interest_rate') or 3.5
+        options['account_ids'] = previous_options.get('account_ids') or []
 
     def _dynamic_lines_generator(self, report, options, all_column_groups_expression_totals, warnings=None):
         """
@@ -107,7 +108,17 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         """
         lines = []
 
-        report_data = list(self._generate_yield_report_data(options))
+        date_from = datetime.strptime(options.get('date', {}).get('date_from'), '%Y-%m-%d').date()
+        date_to = datetime.strptime(options.get('date', {}).get('date_to'), '%Y-%m-%d').date()
+        account_ids = options.get('account_ids')
+        if len(account_ids) == 0:
+            warnings['account_theoretical_savings_yield.no_account_selected'] = {}
+            return lines
+        yearly_interest_rate = options['interest_rate'] / 100
+        interest_frequency = options['interest_frequency']
+        interest_collection_frequency = options['interest_collection_frequency']
+
+        report_data = list(self._generate_yield_report_data(date_from, date_to, account_ids, yearly_interest_rate, interest_frequency, interest_collection_frequency))
 
         for item in report_data:
             lines.append((0, self._get_report_line(report, options, item)))
@@ -116,12 +127,12 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
 
         return lines
 
-    def _get_account_moves(self, account_id, date_to, date_from, company_id=None):
+    def _get_account_moves(self, account_ids, date_to, company_id=None):
         if not company_id:
             company_id = self.env.company.id
 
         domain = [
-            ('account_id', '=', 45),
+            ('account_id', 'in', account_ids),
             ('parent_state', '=', 'posted'),  # Only posted entries
             ('date', '<=', date_to),
             ('company_id', '=', company_id),
@@ -155,15 +166,11 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         return period_iterator
 
 
-    def _generate_yield_report_data(self, options) -> Generator[SavingsYieldReportEntry, None, None]:
-        date_from = datetime.strptime(options.get('date', {}).get('date_from'), '%Y-%m-%d').date()
-        date_to = datetime.strptime(options.get('date', {}).get('date_to'), '%Y-%m-%d').date()
-        account = '45'
-        account_moves = self._get_account_moves(account, date_to, date_from)
-        yearly_interest_rate = options['interest_rate'] / 100
-
-        period_iterator = self.get_period_iterator(options['interest_frequency'], date_from, date_to)
-        interest_collection_period_iterator = self.get_period_iterator(options['interest_collection_frequency'], date_from, date_to.replace(year=date_to.year+1)).__iter__()
+    def _generate_yield_report_data(self, date_from, date_to, account_ids, yearly_interest_rate, interest_frequency,
+                                    interest_collection_frequency) -> Generator[SavingsYieldReportEntry, None, None]:
+        account_moves = self._get_account_moves(account_ids, date_to)
+        period_iterator = self.get_period_iterator(interest_frequency, date_from, date_to)
+        interest_collection_period_iterator = self.get_period_iterator(interest_collection_frequency, date_from, date_to.replace(year=date_to.year+1)).__iter__()
 
         cumulated_interests = 0
         pending_interests = 0
