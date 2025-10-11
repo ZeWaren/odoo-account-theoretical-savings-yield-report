@@ -250,11 +250,3 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
             'unfolded': False,
             'class': 'total',
         }
-
-
-class CustomCountReport(models.Model):
-    _name = 'account.report'
-    _inherit = 'account.report'
-
-    # This method is not needed if you define the report in XML data file
-    # But shown here for reference on how to create reports programmatically
