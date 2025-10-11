@@ -76,6 +76,7 @@ class PeriodIteratorBiMonthly(PeriodIterator):
         # Start at the beginning of the first month:
         self.iter_date = self.start_date.replace(day=1)
 
+        yield self.iter_date.replace(day=16)
         while self.iter_date <= self.end_date:
             # Get the next month by adding the correct number of days:
             days_in_month = monthrange(self.iter_date.year, self.iter_date.month)[1]
@@ -83,7 +84,8 @@ class PeriodIteratorBiMonthly(PeriodIterator):
 
             # Yield the 1st and the 16th of the month:
             yield self.iter_date
-            yield self.iter_date.replace(day=16)
+            if self.iter_date <= self.end_date:
+                yield self.iter_date.replace(day=16)
 
 
 class PeriodIteratorMonthly(PeriodIterator):
