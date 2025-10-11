@@ -46,5 +46,5 @@
 		<field name="tag">account_report</field>
 		<field name="context" eval="{'report_id': ref('account_theoretical_savings_yield.account_report_theoretical_savings_yield')}"/>
 	</record>
-	<menuitem id="menu_action_account_report_theoretical_savings_yields" parent="account.menu_finance_reports" action="action_account_report_theoretical_savings_yields"/>
+	<menuitem id="menu_action_account_report_theoretical_savings_yields" parent="account.account_reports_management_menu" action="action_account_report_theoretical_savings_yields"/>
 </odoo>
