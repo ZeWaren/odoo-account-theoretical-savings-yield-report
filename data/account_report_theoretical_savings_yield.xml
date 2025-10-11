@@ -6,36 +6,38 @@
         <field name="filter_journals" eval="False"/>
         <field name="filter_analytic" eval="False"/>
         <field name="filter_date_range" eval="True"/>
-        <field name="filter_period_comparison" eval="True"/>
+        <field name="filter_period_comparison" eval="False"/>
         <field name="filter_show_draft" eval="False"/>
+        <field name="filter_hide_0_lines">never</field>
         <field name="filter_multi_company">selector</field>
         <field name="default_opening_date_filter">this_year</field>
         <field name="search_bar" eval="False"/>
-		<field name="default_opening_date_filter">this_month</field>
 		<field name="custom_handler_model_id" ref="model_account_theoretical_savings_yield_report_handler"/>
 		<field name="column_ids">
-            <record id="theoretical_savings_yield_report_column_date" model="account.report.column">
-                <field name="name">Date</field>
-                <field name="expression_label">date</field>
-                <field name="sequence" eval="1"/>
-            </record>
             <record id="theoretical_savings_yield_report_column_real_balance" model="account.report.column">
                 <field name="name">Real balance</field>
                 <field name="expression_label">real_balance</field>
                 <field name="figure_type">monetary</field>
-                <field name="sequence" eval="2"/>
             </record>
             <record id="theoretical_savings_yield_report_column_virtual_balance" model="account.report.column">
                 <field name="name">Virtual balance</field>
                 <field name="expression_label">virtual_balance</field>
                 <field name="figure_type">monetary</field>
-                <field name="sequence" eval="3"/>
             </record>
             <record id="theoretical_savings_yield_reportcolumn_interests" model="account.report.column">
-                <field name="name">Interests</field>
+                <field name="name">Period interests</field>
                 <field name="expression_label">interests</field>
-                <field name="figure_type">integer</field>
-                <field name="sequence" eval="4"/>
+                <field name="figure_type">monetary</field>
+            </record>
+            <record id="theoretical_savings_yield_reportcolumn_pending_interests" model="account.report.column">
+                <field name="name">Pending interests</field>
+                <field name="expression_label">pending_interests</field>
+                <field name="figure_type">monetary</field>
+            </record>
+            <record id="theoretical_savings_yield_reportcolumn_cumulated_interests" model="account.report.column">
+                <field name="name">Cumulated interests</field>
+                <field name="expression_label">cumulated_interests</field>
+                <field name="figure_type">monetary</field>
             </record>
 		</field>
 	</record>

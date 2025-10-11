@@ -16,6 +16,9 @@
                 <t t-elif="controller.options.interest_frequency === 'monthly'">
                     Interest calculation: monthly
                 </t>
+                <t t-elif="controller.options.interest_frequency === 'yearly'">
+                    Interest calculation: yearly
+                </t>
             </button>
 
             <t t-set-slot="content">
@@ -45,6 +48,13 @@
                     onSelected="() => this.filterClicked({ optionKey: 'interest_frequency', optionValue: 'monthly', reload: true})"
                 >
                     Monthly
+                </DropdownItem>
+
+                <DropdownItem
+                    class="{ 'selected': controller.options.interest_frequency === 'yearly'}"
+                    onSelected="() => this.filterClicked({ optionKey: 'interest_frequency', optionValue: 'yearly', reload: true})"
+                >
+                    Yearly
                 </DropdownItem>
             </t>
         </Dropdown>

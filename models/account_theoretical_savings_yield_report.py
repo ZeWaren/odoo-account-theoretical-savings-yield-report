@@ -12,6 +12,7 @@ class SavingsYieldReportEntry:
     real_balance: float
     virtual_balance: float
     date_interests: float
+    pending_interests: float
     cumulated_interests: float
 
 
@@ -67,6 +68,16 @@ class PeriodIteratorMonthly(PeriodIterator):
             yield self.iter_date
 
 
+class PeriodIteratorYearly(PeriodIterator):
+    percentage_of_year = 1
+
+    def __iter__(self):
+        self.iter_date = self.start_date.replace(month=1, day=1)
+        while self.iter_date <= self.end_date:
+            self.iter_date = self.iter_date.replace(year=self.iter_date.year + 1)
+            yield self.iter_date
+
+
 class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
     _name = 'account.theoretical_savings_yield.report.handler'
     _inherit = 'account.report.custom.handler'
@@ -84,6 +95,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
 
         # Interests are bimonthly by default
         options['interest_frequency'] = previous_options.get('interest_frequency') or 'bimonthly'
+        options['interest_collection_frequency'] = previous_options.get('interest_collection_frequency') or 'yearly'
 
     def _dynamic_lines_generator(self, report, options, all_column_groups_expression_totals, warnings=None):
         """
@@ -125,6 +137,23 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         return balance
 
 
+    def get_period_iterator(self, frequency: str, start_date: date, end_date: date) -> PeriodIterator:
+        if frequency == 'daily':
+            period_iterator = PeriodIteratorDaily(start_date, end_date)
+        elif frequency == 'weekly':
+            period_iterator = PeriodIteratorWeekly(start_date, end_date)
+        elif frequency == 'bimonthly':
+            period_iterator = PeriodIteratorBiMonthly(start_date, end_date)
+        elif frequency == 'monthly':
+            period_iterator = PeriodIteratorMonthly(start_date, end_date)
+        elif frequency == 'yearly':
+            period_iterator = PeriodIteratorYearly(start_date, end_date)
+        else:
+            raise ValueError(f"Invalid interest frequency: {frequency}")
+
+        return period_iterator
+
+
     def _generate_yield_report_data(self, options) -> Generator[SavingsYieldReportEntry, None, None]:
         date_from = datetime.strptime(options.get('date', {}).get('date_from'), '%Y-%m-%d').date()
         date_to = datetime.strptime(options.get('date', {}).get('date_to'), '%Y-%m-%d').date()
@@ -132,29 +161,35 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         account_moves = self._get_account_moves(account, date_to, date_from)
         yearly_interest_rate = 0.05
 
-        if options['interest_frequency'] == 'daily':
-            period_iterator = PeriodIteratorDaily(date_from, date_to)
-        elif options['interest_frequency'] == 'weekly':
-            period_iterator = PeriodIteratorWeekly(date_from, date_to)
-        elif options['interest_frequency'] == 'bimonthly':
-            period_iterator = PeriodIteratorBiMonthly(date_from, date_to)
-        elif options['interest_frequency'] == 'monthly':
-            period_iterator = PeriodIteratorMonthly(date_from, date_to)
-        else:
-            raise ValueError(f"Invalid interest frequency: {options['interest_frequency']}")
+        period_iterator = self.get_period_iterator(options['interest_frequency'], date_from, date_to)
+        interest_collection_period_iterator = self.get_period_iterator(options['interest_collection_frequency'], date_from, date_to.replace(year=date_to.year+1)).__iter__()
 
         cumulated_interests = 0
+        pending_interests = 0
+        next_interest_collection_date = next(interest_collection_period_iterator)
         for interest_date in period_iterator:
+            # Get the real balance of the account:
             real_balance = self.get_account_balance_at_date(account_moves, interest_date)
+
+            # If we reached the next collection date, collect the interests:
+            if interest_date >= next_interest_collection_date:
+                cumulated_interests += pending_interests
+                pending_interests = 0
+                next_interest_collection_date = next(interest_collection_period_iterator)
+
+            # The virtual balance is the real balance + the cumulated interests:
             virtual_balance = real_balance + cumulated_interests
+
+            # Calculate the interests from the virtual balance and add them to the pending interests:
             date_interests = round(virtual_balance * yearly_interest_rate * period_iterator.percentage_of_year, 2)
-            cumulated_interests += date_interests
+            pending_interests += date_interests
 
             yield SavingsYieldReportEntry(
                 date=interest_date,
                 real_balance=real_balance,
                 virtual_balance=virtual_balance,
                 date_interests=date_interests,
+                pending_interests=pending_interests,
                 cumulated_interests=cumulated_interests,
             )
 
@@ -175,10 +210,11 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
             'name': f"{item.date}",
             'level': 2,
             'columns': [
-                {'name': report.format_value(options, item.real_balance, figure_type="monetary")},
-                {'name': report.format_value(options, item.virtual_balance, figure_type="monetary", )},
-                {'name': report.format_value(options, item.date_interests, figure_type="monetary", )},
-                {'name': report.format_value(options, item.cumulated_interests, figure_type="monetary", )},
+                report._build_column_dict(item.real_balance, options['columns'][0], options=options),
+                report._build_column_dict(item.virtual_balance, options['columns'][1], options=options),
+                report._build_column_dict(item.date_interests, options['columns'][2], options=options),
+                report._build_column_dict(item.pending_interests, options['columns'][3], options=options),
+                report._build_column_dict(item.cumulated_interests, options['columns'][4], options=options)
             ],
             'unfoldable': False,
             'unfolded': False,
@@ -203,6 +239,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
             'name': 'Total',
             'level': 1,
             'columns': [
+                {'name': ''},
                 {'name': ''},
                 {'name': ''},
                 {'name': ''},
