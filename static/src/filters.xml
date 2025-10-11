@@ -4,6 +4,7 @@
         <xpath expr="//div[@id='filter_date']" position="after">
             <t t-call="account_theoretical_savings_yield.ReportFilterInterestFrequency"/>
             <t t-call="account_theoretical_savings_yield.ReportFilterInterestCollectionFrequency"/>
+            <t t-call="account_theoretical_savings_yield.ReportFilterInterestRate"/>
         </xpath>
     </t>
 </templates>

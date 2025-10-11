@@ -96,6 +96,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         # Interests are bimonthly by default
         options['interest_frequency'] = previous_options.get('interest_frequency') or 'bimonthly'
         options['interest_collection_frequency'] = previous_options.get('interest_collection_frequency') or 'yearly'
+        options['interest_rate'] = previous_options.get('interest_rate') or 3.5
 
     def _dynamic_lines_generator(self, report, options, all_column_groups_expression_totals, warnings=None):
         """
@@ -159,7 +160,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         date_to = datetime.strptime(options.get('date', {}).get('date_to'), '%Y-%m-%d').date()
         account = '45'
         account_moves = self._get_account_moves(account, date_to, date_from)
-        yearly_interest_rate = 0.05
+        yearly_interest_rate = options['interest_rate'] / 100
 
         period_iterator = self.get_period_iterator(options['interest_frequency'], date_from, date_to)
         interest_collection_period_iterator = self.get_period_iterator(options['interest_collection_frequency'], date_from, date_to.replace(year=date_to.year+1)).__iter__()
