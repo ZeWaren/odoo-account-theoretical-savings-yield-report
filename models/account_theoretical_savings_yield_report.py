@@ -1,11 +1,89 @@
 from odoo import models, api, _, fields
 from odoo.tools.misc import format_date
+from dataclasses import dataclass
+from datetime import date, timedelta, datetime
+from calendar import monthrange
+from typing import Generator
+
+
+@dataclass
+class SavingsYieldReportEntry:
+    date: date
+    real_balance: float
+    virtual_balance: float
+    date_interests: float
+    cumulated_interests: float
+
+
+class PeriodIterator(object):
+    percentage_of_year = None
+
+    def __init__(self, start_date: date, end_date: date):
+        self.start_date = start_date
+        self.end_date = end_date
+
+    def __iter__(self):
+        raise NotImplementedError
+
+
+class PeriodIteratorDaily(PeriodIterator):
+    percentage_of_year = 1 / 365
+
+    def __iter__(self):
+        delta = timedelta(days=1)
+        while self.start_date <= self.end_date:
+            yield self.start_date
+            self.start_date += delta
+
+
+class PeriodIteratorWeekly(PeriodIterator):
+    percentage_of_year = 1 / 52
+
+    def __iter__(self):
+        for n in range(int((self.end_date - self.start_date).days / 7) + 1):
+            yield self.start_date + timedelta(n * 7)
+
+
+class PeriodIteratorBiMonthly(PeriodIterator):
+    percentage_of_year = 1 / 12 / 2
+
+    def __iter__(self):
+        self.iter_date = self.start_date.replace(day=1)
+        while self.iter_date <= self.end_date:
+            days_in_month = monthrange(self.iter_date.year, self.iter_date.month)[1]
+            self.iter_date += timedelta(days=days_in_month)
+            yield self.iter_date
+            yield self.iter_date.replace(day=16)
+
+
+class PeriodIteratorMonthly(PeriodIterator):
+    percentage_of_year = 1 / 12
+
+    def __iter__(self):
+        self.iter_date = self.start_date.replace(day=1)
+        while self.iter_date <= self.end_date:
+            days_in_month = monthrange(self.iter_date.year, self.iter_date.month)[1]
+            self.iter_date += timedelta(days=days_in_month)
+            yield self.iter_date
 
 
 class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
     _name = 'account.theoretical_savings_yield.report.handler'
     _inherit = 'account.report.custom.handler'
     _description = 'Handler to calculate theoretical savings yield report'
+
+    def _get_custom_display_config(self):
+        return {
+            'templates': {
+                'AccountReportFilters': 'account_theoretical_savings_yield.ReportsFiltersCustomizable',
+            },
+        }
+
+    def _custom_options_initializer(self, report, options, previous_options):
+        super()._custom_options_initializer(report, options, previous_options=previous_options)
+
+        # Interests are bimonthly by default
+        options['interest_frequency'] = previous_options.get('interest_frequency') or 'bimonthly'
 
     def _dynamic_lines_generator(self, report, options, all_column_groups_expression_totals, warnings=None):
         """
@@ -16,49 +94,69 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         """
         lines = []
 
-        # Generate count data from 1 to 100
-        count_data = self._generate_count_data(options)
+        report_data = list(self._generate_yield_report_data(options))
 
-        # Create report lines for each number
-        for item in count_data:
+        for item in report_data:
             lines.append((0, self._get_report_line(report, options, item)))
 
-        # Add a total line at the end
-        lines.append((0, self._get_total_line(report, options, count_data)))
+        lines.append((0, self._get_total_line(report, options, report_data)))
 
         return lines
 
-    def _generate_count_data(self, options):
-        """
-        Generate the counting data from 1 to 100.
+    def _get_account_moves(self, account_id, date_to, date_from, company_id=None):
+        if not company_id:
+            company_id = self.env.company.id
 
-        This is where you can add complex logic for data generation,
-        database queries, calculations, etc.
+        domain = [
+            ('account_id', '=', 45),
+            ('parent_state', '=', 'posted'),  # Only posted entries
+            ('date', '<=', date_to),
+            ('company_id', '=', company_id),
+        ]
 
-        Args:
-            options: Report options (date filters, comparison, etc.)
+        move_lines = self.env['account.move.line'].search(domain)
+        return move_lines
 
-        Returns:
-            List of dictionaries with number data
-        """
-        data = []
+    def get_account_balance_at_date(self, account_moves, date):
+        account_moves_at_date = account_moves.filtered(lambda x: x.date <= date)
+        total_debit = sum(account_moves_at_date.mapped('debit'))
+        total_credit = sum(account_moves_at_date.mapped('credit'))
+        balance = total_debit - total_credit
+        return balance
 
-        # Example: You can access date filters from options
-        date_from = options.get('date', {}).get('date_from')
-        date_to = options.get('date', {}).get('date_to')
 
-        for number in range(1, 101):
-            # Add complex calculations here
-            data.append({
-                'number': number,
-                'description': f'Row number {number}',
-                'value': number * 10,  # Example calculation
-                'is_even': number % 2 == 0,
-                'is_multiple_of_10': number % 10 == 0,
-                'square': number ** 2,
-            })
+    def _generate_yield_report_data(self, options) -> Generator[SavingsYieldReportEntry, None, None]:
+        date_from = datetime.strptime(options.get('date', {}).get('date_from'), '%Y-%m-%d').date()
+        date_to = datetime.strptime(options.get('date', {}).get('date_to'), '%Y-%m-%d').date()
+        account = '45'
+        account_moves = self._get_account_moves(account, date_to, date_from)
+        yearly_interest_rate = 0.05
 
-        return data
+        if options['interest_frequency'] == 'daily':
+            period_iterator = PeriodIteratorDaily(date_from, date_to)
+        elif options['interest_frequency'] == 'weekly':
+            period_iterator = PeriodIteratorWeekly(date_from, date_to)
+        elif options['interest_frequency'] == 'bimonthly':
+            period_iterator = PeriodIteratorBiMonthly(date_from, date_to)
+        elif options['interest_frequency'] == 'monthly':
+            period_iterator = PeriodIteratorMonthly(date_from, date_to)
+        else:
+            raise ValueError(f"Invalid interest frequency: {options['interest_frequency']}")
+
+        cumulated_interests = 0
+        for interest_date in period_iterator:
+            real_balance = self.get_account_balance_at_date(account_moves, interest_date)
+            virtual_balance = real_balance + cumulated_interests
+            date_interests = round(virtual_balance * yearly_interest_rate * period_iterator.percentage_of_year, 2)
+            cumulated_interests += date_interests
+
+            yield SavingsYieldReportEntry(
+                date=interest_date,
+                real_balance=real_balance,
+                virtual_balance=virtual_balance,
+                date_interests=date_interests,
+                cumulated_interests=cumulated_interests,
+            )
 
     def _get_report_line(self, report, options, item):
         """
@@ -73,33 +171,32 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
             Dictionary representing a report line
         """
         return {
-            'id': report._get_generic_line_id(None, None, markup=item['number']),
-            'name': f"{item['number']} - {item['description']}",
+            'id': report._get_generic_line_id(None, None, markup=item.date),
+            'name': f"{item.date}",
             'level': 2,
             'columns': [
-                {'name': item['number']},
-                {'name': 'Even' if item['is_even'] else 'Odd'},
-                {'name': item['value'], 'class': 'number'},
-                {'name': item['square'], 'class': 'number'},
+                {'name': report.format_value(options, item.real_balance, figure_type="monetary")},
+                {'name': report.format_value(options, item.virtual_balance, figure_type="monetary", )},
+                {'name': report.format_value(options, item.date_interests, figure_type="monetary", )},
+                {'name': report.format_value(options, item.cumulated_interests, figure_type="monetary", )},
             ],
             'unfoldable': False,
             'unfolded': False,
         }
 
-    def _get_total_line(self, report, options, count_data):
+    def _get_total_line(self, report, options, report_data):
         """
         Create a total/summary line for the report.
 
         Args:
             report: The report object
             options: Report options
-            count_data: List of all data items
+            report_data: List of all data items
 
         Returns:
             Dictionary representing the total line
         """
-        total_value = sum(item['value'] for item in count_data)
-        total_square = sum(item['square'] for item in count_data)
+        cumulated_interests = report_data[-1].cumulated_interests if len(report_data) else ''
 
         return {
             'id': report._get_generic_line_id(None, None, markup='total'),
@@ -108,29 +205,13 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
             'columns': [
                 {'name': ''},
                 {'name': ''},
-                {'name': total_value, 'class': 'number'},
-                {'name': total_square, 'class': 'number'},
+                {'name': ''},
+                {'name': report.format_value(options, cumulated_interests, figure_type="monetary", )},
             ],
             'unfoldable': False,
             'unfolded': False,
             'class': 'total',
         }
-
-    def _custom_options_initializer(self, report, options, previous_options):
-        """
-        Initialize custom options for the report.
-
-        This method is called when the report is first loaded or refreshed.
-        You can add custom filters, buttons, or other options here.
-        """
-        super()._custom_options_initializer(report, options, previous_options)
-
-        # Example: Add a custom filter button
-        options.setdefault('buttons', []).append({
-            'name': _('Custom Action'),
-            'action': 'custom_action',
-            'sequence': 50,
-        })
 
 
 class CustomCountReport(models.Model):

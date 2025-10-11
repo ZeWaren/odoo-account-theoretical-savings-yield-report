@@ -14,37 +14,30 @@
 		<field name="default_opening_date_filter">this_month</field>
 		<field name="custom_handler_model_id" ref="model_account_theoretical_savings_yield_report_handler"/>
 		<field name="column_ids">
-            <record id="custom_count_report_column_number" model="account.report.column">
-                <field name="name">Number</field>
-                <field name="expression_label">number</field>
+            <record id="theoretical_savings_yield_report_column_date" model="account.report.column">
+                <field name="name">Date</field>
+                <field name="expression_label">date</field>
                 <field name="sequence" eval="1"/>
             </record>
-            <record id="custom_count_report_column_type" model="account.report.column">
-                <field name="name">Type</field>
-                <field name="expression_label">type</field>
+            <record id="theoretical_savings_yield_report_column_real_balance" model="account.report.column">
+                <field name="name">Real balance</field>
+                <field name="expression_label">real_balance</field>
+                <field name="figure_type">monetary</field>
                 <field name="sequence" eval="2"/>
             </record>
-            <record id="custom_count_report_column_value" model="account.report.column">
-                <field name="name">Value</field>
-                <field name="expression_label">value</field>
+            <record id="theoretical_savings_yield_report_column_virtual_balance" model="account.report.column">
+                <field name="name">Virtual balance</field>
+                <field name="expression_label">virtual_balance</field>
                 <field name="figure_type">monetary</field>
                 <field name="sequence" eval="3"/>
             </record>
-            <record id="custom_count_report_column_square" model="account.report.column">
-                <field name="name">Square</field>
-                <field name="expression_label">square</field>
+            <record id="theoretical_savings_yield_reportcolumn_interests" model="account.report.column">
+                <field name="name">Interests</field>
+                <field name="expression_label">interests</field>
                 <field name="figure_type">integer</field>
                 <field name="sequence" eval="4"/>
             </record>
 		</field>
-        <field name="line_ids">
-            <record id="custom_count_report_line" model="account.report.line">
-                <field name="name">Custom Count Lines</field>
-                <field name="code">CUSTOM_COUNT</field>
-                <field name="sequence" eval="1"/>
-                <field name="hierarchy_level">0</field>
-            </record>
-        </field>
 	</record>
 	<record id="action_account_report_theoretical_savings_yields" model="ir.actions.client">
 		<field name="name">Rendement théorique compte</field>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="account_theoretical_savings_yield.ReportFilterInterestFrequency">
+        <Dropdown>
+            <button class="btn btn-secondary">
+                <i class="fa fa-list me-1"/>
+                <t t-if="controller.options.interest_frequency === 'daily'">
+                    Interest calculation: daily
+                </t>
+                <t t-elif="controller.options.interest_frequency === 'weekly'">
+                    Interest calculation: weekly
+                </t>
+                <t t-elif="controller.options.interest_frequency === 'bimonthly'">
+                    Interest calculation: bimonthly
+                </t>
+                <t t-elif="controller.options.interest_frequency === 'monthly'">
+                    Interest calculation: monthly
+                </t>
+            </button>
+
+            <t t-set-slot="content">
+                <DropdownItem
+                    class="{ 'selected': controller.options.interest_frequency === 'daily' }"
+                    onSelected="() => this.filterClicked({ optionKey: 'interest_frequency', optionValue: 'daily', reload: true})"
+                >
+                    Daily
+                </DropdownItem>
+
+                <DropdownItem
+                    class="{ 'selected': controller.options.interest_frequency === 'weekly' }"
+                    onSelected="() => this.filterClicked({ optionKey: 'interest_frequency', optionValue: 'weekly', reload: true})"
+                >
+                    Weekly
+                </DropdownItem>
+
+                <DropdownItem
+                    class="{ 'selected': controller.options.interest_frequency === 'bimonthly'}"
+                    onSelected="() => this.filterClicked({ optionKey: 'interest_frequency', optionValue: 'bimonthly', reload: true})"
+                >
+                    Bimonthly
+                </DropdownItem>
+
+                <DropdownItem
+                    class="{ 'selected': controller.options.interest_frequency === 'monthly'}"
+                    onSelected="() => this.filterClicked({ optionKey: 'interest_frequency', optionValue: 'monthly', reload: true})"
+                >
+                    Monthly
+                </DropdownItem>
+            </t>
+        </Dropdown>
+    </t>
+</templates>

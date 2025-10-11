@@ -12,6 +12,11 @@
     'data': [
         'data/account_report_theoretical_savings_yield.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'account_theoretical_savings_yield/static/src/*',
+        ],
+    },
     'installable': True,
     'application': False,
     'auto_install': False,
