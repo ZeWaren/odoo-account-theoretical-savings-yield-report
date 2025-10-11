@@ -189,7 +189,10 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
             virtual_balance = real_balance + cumulated_interests
 
             # Calculate the interests from the virtual balance and add them to the pending interests:
-            date_interests = round(virtual_balance * yearly_interest_rate * period_iterator.percentage_of_year, 2)
+            if virtual_balance > 0:
+                date_interests = round(virtual_balance * yearly_interest_rate * period_iterator.percentage_of_year, 2)
+            else:
+                date_interests = 0.0
             pending_interests += date_interests
 
             yield SavingsYieldReportEntry(
