@@ -122,7 +122,7 @@ class PeriodIteratorYearly(PeriodIterator):
 class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
     _name = "account.theoretical_savings_yield.report.handler"
     _inherit = "account.report.custom.handler"
-    _description = "Handler to calculate theoretical savings yield report"
+    _description = "Handler to report the theoretical yield of an account had it been invested"
 
     def _get_custom_display_config(self):
         return {

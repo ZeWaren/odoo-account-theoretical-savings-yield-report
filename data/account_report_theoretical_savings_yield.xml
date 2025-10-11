@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 	<record id="account_report_theoretical_savings_yield" model="account.report">
-		<field name="name">Account theroretical savings yield</field>
+		<field name="name">Account theoretical savings yield</field>
         <field name="filter_unfold_all" eval="False"/>
         <field name="filter_journals" eval="False"/>
         <field name="filter_analytic" eval="False"/>
@@ -42,7 +42,7 @@
 		</field>
 	</record>
 	<record id="action_account_report_theoretical_savings_yields" model="ir.actions.client">
-		<field name="name">Rendement théorique compte</field>
+		<field name="name">Account theoretical yield</field>
 		<field name="tag">account_report</field>
 		<field name="context" eval="{'report_id': ref('account_theoretical_savings_yield.account_report_theoretical_savings_yield')}"/>
 	</record>

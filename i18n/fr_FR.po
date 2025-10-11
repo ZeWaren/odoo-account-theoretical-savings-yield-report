@@ -1,0 +1,190 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_theoretical_savings_yield
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-10-13 15:42+0000\n"
+"PO-Revision-Date: 2025-10-13 17:48+0200\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.7\n"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_rate.xml:0
+msgid "% of interests"
+msgstr "% d'intérêts"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_account.xml:0
+msgid "Account"
+msgstr "Compte"
+
+#. module: account_theoretical_savings_yield
+#: model:account.report,name:account_theoretical_savings_yield.account_report_theoretical_savings_yield
+msgid "Account theoretical savings yield"
+msgstr "Rendement théorique épargne"
+
+#. module: account_theoretical_savings_yield
+#: model:ir.actions.client,name:account_theoretical_savings_yield.action_account_report_theoretical_savings_yields
+#: model:ir.ui.menu,name:account_theoretical_savings_yield.menu_action_account_report_theoretical_savings_yields
+msgid "Account theoretical yield"
+msgstr "Rendement théorique compte"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Bimonthly"
+msgstr "Bimensuel"
+
+#. module: account_theoretical_savings_yield
+#: model:account.report.column,name:account_theoretical_savings_yield.theoretical_savings_yield_reportcolumn_cumulated_interests
+msgid "Cumulated interests"
+msgstr "Intérêts cumulés"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Daily"
+msgstr "Journalier"
+
+#. module: account_theoretical_savings_yield
+#: model:ir.model,name:account_theoretical_savings_yield.model_account_theoretical_savings_yield_report_handler
+msgid "Handler to report the theoretical yield of an account had it been invested"
+msgstr "Module pour calculer le rendement théorique d'un compte, si sa balance était investie"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Interest calculation: bimonthly"
+msgstr "Calcul des intérêts bimensuel"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Interest calculation: daily"
+msgstr "Calcul des intérêts journalier"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Interest calculation: monthly"
+msgstr "Calcul des intérêts mensuel"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Interest calculation: weekly"
+msgstr "Calcul des intérêts hebdomadaire"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Interest calculation: yearly"
+msgstr "Calcul des intérêts annuel"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+msgid "Interest collection: bimonthly"
+msgstr "Collection des intérêts: bimensuel"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+msgid "Interest collection: daily"
+msgstr "Collection des intérêts: journalier"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+msgid "Interest collection: monthly"
+msgstr "Collection des intérêts: mensuel"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+msgid "Interest collection: weekly"
+msgstr "Collection des intérêts: hebdomadaire"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+msgid "Interest collection: yearly"
+msgstr "Collection des intérêts: annuel"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filters.js:0
+msgid "Interest rate must be a positive number"
+msgstr "Le taux d'intérêt doit être un nombre positif"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_rate.xml:0
+msgid "Interest:"
+msgstr "Intérêts:"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Monthly"
+msgstr "Mensuel"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filters.js:0
+msgid "Odoo Warning"
+msgstr "Avertissement Odoo"
+
+#. module: account_theoretical_savings_yield
+#: model:account.report.column,name:account_theoretical_savings_yield.theoretical_savings_yield_reportcolumn_pending_interests
+msgid "Pending interests"
+msgstr "Intérêts en attente"
+
+#. module: account_theoretical_savings_yield
+#: model:account.report.column,name:account_theoretical_savings_yield.theoretical_savings_yield_reportcolumn_interests
+msgid "Period interests"
+msgstr "Intérêts de la période"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/warnings.xml:0
+msgid "Please select at least one account to use as base data."
+msgstr "Veuillez selectionner au moins un compte à utiliser comme données de base."
+
+#. module: account_theoretical_savings_yield
+#: model:account.report.column,name:account_theoretical_savings_yield.theoretical_savings_yield_report_column_real_balance
+msgid "Real balance"
+msgstr "Balance réelle"
+
+#. module: account_theoretical_savings_yield
+#: model:account.report.column,name:account_theoretical_savings_yield.theoretical_savings_yield_report_column_virtual_balance
+msgid "Virtual balance"
+msgstr "Balance virtuelle"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Weekly"
+msgstr "Hebdomadaire"
+
+#. module: account_theoretical_savings_yield
+#. odoo-javascript
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_collection_frequency.xml:0
+#: code:addons/account_theoretical_savings_yield/static/src/filter_interest_frequency.xml:0
+msgid "Yearly"
+msgstr "Annuel"
