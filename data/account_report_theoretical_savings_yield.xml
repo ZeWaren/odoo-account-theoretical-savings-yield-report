@@ -44,6 +44,7 @@
 	<record id="action_account_report_theoretical_savings_yields" model="ir.actions.client">
 		<field name="name">Account theoretical yield</field>
 		<field name="tag">account_report</field>
+        <field name="path">account-theoretical-yield</field>
 		<field name="context" eval="{'report_id': ref('account_theoretical_savings_yield.account_report_theoretical_savings_yield')}"/>
 	</record>
 	<menuitem id="menu_action_account_report_theoretical_savings_yields" parent="account.account_reports_management_menu" action="action_account_report_theoretical_savings_yields"/>
