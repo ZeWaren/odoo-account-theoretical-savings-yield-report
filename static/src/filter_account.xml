@@ -13,6 +13,13 @@
                     <label>Account</label>
                     <MultiRecordSelector t-props="getMultiRecordSelectorProps('account.account', 'account_ids')"/>
                 </div>
+
+                <DropdownItem
+                    class="{ selected: controller.options.accounts_are_negative }"
+                    onSelected="() => this.filterClicked({ optionKey: 'accounts_are_negative', reload: true})"
+                    closingMode="'none'"
+                    t-out="'Invert account balances (for negative accounts)'"
+                />
             </t>
         </Dropdown>
     </t>

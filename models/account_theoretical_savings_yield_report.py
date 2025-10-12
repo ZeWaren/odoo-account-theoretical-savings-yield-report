@@ -124,7 +124,9 @@ class PeriodIteratorYearly(PeriodIterator):
 class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
     _name = "account.theoretical_savings_yield.report.handler"
     _inherit = "account.report.custom.handler"
-    _description = "Handler to report the theoretical yield of an account had it been invested"
+    _description = (
+        "Handler to report the theoretical yield of an account had it been invested"
+    )
 
     def _get_custom_display_config(self):
         return {
@@ -147,6 +149,9 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         )
         options["interest_rate"] = previous_options.get("interest_rate") or 3.5
         options["account_ids"] = previous_options.get("account_ids") or []
+        options["accounts_are_negative"] = (
+            previous_options.get("accounts_are_negative") or False
+        )
 
     def _dynamic_lines_generator(
         self, report, options, all_column_groups_expression_totals, warnings=None
@@ -167,6 +172,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         yearly_interest_rate = options["interest_rate"] / 100
         interest_frequency = options["interest_frequency"]
         interest_collection_frequency = options["interest_collection_frequency"]
+        accounts_are_negative = options["accounts_are_negative"]
 
         # Calculate the lines and columns of the report:
         report_data = list(
@@ -177,6 +183,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
                 yearly_interest_rate,
                 interest_frequency,
                 interest_collection_frequency,
+                accounts_are_negative=accounts_are_negative,
             )
         )
 
@@ -246,6 +253,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         yearly_interest_rate: float,
         interest_frequency: str,
         interest_collection_frequency: str,
+        accounts_are_negative: bool = False,
     ) -> Generator[SavingsYieldReportEntry, None, None]:
         # Get the moves up to the end date:
         account_moves = self.get_account_moves(account_ids, date_to)
@@ -271,6 +279,8 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
             real_balance = self.get_account_balance_at_date(
                 account_moves, interest_date
             )
+            if accounts_are_negative:
+                real_balance *= -1
 
             # If we reached the next collection date, collect the interests:
             if interest_date >= next_interest_collection_date:
