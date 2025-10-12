@@ -49,6 +49,7 @@ class PeriodIteratorDaily(PeriodIterator):
         while self.start_date <= self.end_date:
             yield self.start_date
             self.start_date += delta
+        yield self.start_date
 
 
 class PeriodIteratorWeekly(PeriodIterator):
@@ -62,6 +63,7 @@ class PeriodIteratorWeekly(PeriodIterator):
         # Iterate by adding 7 days until we reach the end date:
         for n in range(int((self.end_date - self.start_date).days / 7) + 1):
             yield self.start_date + timedelta(n * 7)
+        yield self.start_date + timedelta((n + 1) * 7)
 
 
 class PeriodIteratorBiMonthly(PeriodIterator):
@@ -218,7 +220,7 @@ class TheoreticalSavingsYieldReportHandler(models.AbstractModel):
         Get the balance of the account at a given date, from all its moves.
         """
         # Only keep the moves up to our date:
-        account_moves_at_date = account_moves.filtered(lambda x: x.date <= date)
+        account_moves_at_date = account_moves.filtered(lambda x: x.date < date)
 
         # Calculate the balance by summing debits and credits:
         total_debit = sum(account_moves_at_date.mapped("debit"))
