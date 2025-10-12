@@ -11,7 +11,7 @@ Examples:
 
 This Odoo module gets the balance of a specific account period by period and calculates cumulated compound interests.
 
-![Simulating how many interests the bank account would have yield](doc\screenshots\calculating-fictional-interests-on-the-bank-account.png "Simulating how many interests the bank account would have yield")
+![Simulating how many interests the bank account would have yield](doc/screenshots/calculating-fictional-interests-on-the-bank-account.png "Simulating how many interests the bank account would have yield")
 
 ## Installation
 
@@ -61,7 +61,7 @@ have gained if you had invested the money in column "real balance".
 
 #### Accounts
 
-![The account filter](doc\screenshots\filter-accounts.png "The account filter")
+![The account filter](doc/screenshots/filter-accounts.png "The account filter")
 
 Filter "Account" allows you to set the accounts from which the base balance is taken.
 
@@ -70,7 +70,7 @@ you to convert it to positive, so that interests can be calculated.
 
 #### Interest calculation frequency
 
-![The interest calculation frequency filter](doc\screenshots\filter-interest-calculation.png "The interest calculation frequency filter")
+![The interest calculation frequency filter](doc/screenshots/filter-interest-calculation.png "The interest calculation frequency filter")
 
 Filter "Interest calculation" allows you to choose how often the virtual balance of your account is checked in order
 to generate interests.
@@ -79,7 +79,7 @@ Values: daily, weekly, bimonthly (on the 1st and 16th of the month), monthly (1s
 
 #### Interest collection frequency
 
-![The interest collection frequency filter](doc\screenshots\filter-interest-collection.png "The interest collection frequency filter")
+![The interest collection frequency filter](doc/screenshots/filter-interest-collection.png "The interest collection frequency filter")
 
 Filter "Interest collection" allows you to choose how often the calculated interests are added to your account. Once
 they're added, they can generate more interest.
@@ -88,7 +88,7 @@ Values: daily, weekly, bimonthly (on the 1st and 16th of the month), monthly (1s
 
 #### Interest rate
 
-![The interest rate filter](doc\screenshots\filter-interest.png "The interest rate filter")
+![The interest rate filter](doc/screenshots/filter-interest.png "The interest rate filter")
 
 Filter "Interest" allows you to set the yearly interest rate.
 
