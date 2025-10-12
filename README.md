@@ -20,6 +20,8 @@ Install the module as you'd install any other module:
   * Copy the module in your `addons` directory.
   * Follow the documentation: (Odoo Documentation -> User Docs -> General settings -> Apps and modules: https://www.odoo.com/documentation/19.0/applications/general/apps_modules.html)
 
+![The module in the app list](doc/screenshots/odoo-module-in-app-list.png "The module in the app list")
+
 ## Usage
 
 ### Location
